@@ -1,0 +1,19 @@
+{
+  "name": "airtable-deck-scraper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Download all attachments (pitch decks, PDFs, etc.) from a public Airtable shared view.",
+  "bin": {
+    "airtable-deck-scraper": "scrape.mjs"
+  },
+  "scripts": {
+    "scrape": "node scrape.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "playwright": "^1.45.0"
+  }
+}
