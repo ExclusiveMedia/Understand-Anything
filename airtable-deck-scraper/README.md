@@ -3,10 +3,10 @@
 Downloads **all attachments** (pitch decks, PDFs, images, etc.) from a public
 Airtable **shared view** link.
 
-> ⚠️ It must be run somewhere with normal internet access. It **cannot** run
-> inside the Claude Code web/remote sandbox, because that environment's network
-> policy blocks `airtable.com` (`403 host_not_allowed`). Run it on your own
-> machine.
+> ⚠️ Needs network access to Airtable. By default the Claude Code web/remote
+> sandbox blocks `airtable.com` at the egress proxy (`Host not in allowlist`), so
+> either run it on your own machine, or add the Airtable hosts to the sandbox's
+> egress allowlist (see "Running inside a restricted egress sandbox" below).
 
 ## How it works
 
@@ -27,6 +27,27 @@ cd airtable-deck-scraper
 npm install
 npx playwright install chromium
 ```
+
+### Running inside a restricted egress sandbox
+
+In the Claude Code web/remote sandbox `cdn.playwright.dev` is blocked, so
+`npx playwright install chromium` fails. You can instead pull a Chrome-for-Testing
+build directly from Google's storage bucket (which *is* reachable) and point the
+script at it:
+
+```bash
+V=149.0.7827.55   # any current Chrome-for-Testing version
+curl -fSL -o chrome-linux64.zip \
+  "https://storage.googleapis.com/chrome-for-testing-public/$V/linux64/chrome-linux64.zip"
+unzip -q chrome-linux64.zip && chmod +x chrome-linux64/chrome
+export CHROME_EXECUTABLE_PATH="$PWD/chrome-linux64/chrome"
+```
+
+The script honours `CHROME_EXECUTABLE_PATH` and already passes `--no-sandbox` and
+`ignoreHTTPSErrors` so it works behind a TLS-intercepting proxy. Note this only
+solves the *browser*: the sandbox must **also** have `airtable.com`,
+`*.airtableusercontent.com` and `dl.airtable.com` in its network egress allowlist,
+otherwise the actual Airtable requests are blocked.
 
 ## Usage
 

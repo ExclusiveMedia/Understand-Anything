@@ -87,8 +87,17 @@ async function download(url, dest) {
 }
 
 // ---------- main ----------
-const browser = await chromium.launch({ headless: !headed });
+const browser = await chromium.launch({
+  headless: !headed,
+  // Allow pointing at a manually-provisioned Chrome/Chromium binary (e.g. a
+  // Chrome-for-Testing build) when Playwright's own browser download is blocked.
+  executablePath: process.env.CHROME_EXECUTABLE_PATH || undefined,
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+});
 const context = await browser.newContext({
+  // Some corporate / sandbox egress proxies do TLS interception with a CA the
+  // bundled browser doesn't trust; don't let that block the scrape.
+  ignoreHTTPSErrors: true,
   userAgent:
     'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36',
 });
